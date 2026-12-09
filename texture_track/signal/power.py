@@ -64,7 +64,28 @@ class BandPower:
         return turn(self.real, self.imag, -band * delay)[0]
 
     def judging_power(self, band, delay, multiplier):
-        return self.marginal(multiplier)
+        """Exact weighted mean squared distance from A to adjusted B.
+
+        For every pair the adjusted probe is ``gain * R(band*delay) B`` with
+        the declared quarter-turn order.  The accumulated integer moments are
+        total weight W, probe energies L/R and the joint cross C = A conj(B);
+        rotating B by k quarters makes the cross real part equal to
+        ``cross(band, delay)``.  The grade is therefore the exact rational
+
+            (L + gain**2 * R - 2 * gain * cross) / W
+
+        with no rounding before the limit comparison.  A marginal-only archive
+        saved only the two probe energies and cannot recover the phase term;
+        such a reading is unverifiable (``None`` -> pending) unless gain is
+        zero, which darkens B completely so L/W still resolves it.
+        """
+        if self.real is None or self.imag is None:
+            if multiplier == 0:
+                return Fraction(self.left, self.weight)
+            return None
+        cross = self.cross(band, delay)
+        total = Fraction(self.left) + multiplier * multiplier * self.right - 2 * multiplier * cross
+        return total / self.weight
 
 
 def reduce(records):

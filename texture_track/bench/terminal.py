@@ -78,8 +78,14 @@ class Bench:
         measurements = thaw(profile['details'])
         for check in checks(job['checks']):
             check.select(measurements)
-        fit = {'fixture': fixture, 'delay': mount['nominal'], 'witness': alignment.as_json(),
-               'revision': profile['revision'], 'snapshot': freeze(measurements, joint=False)}
+        # The release follows the fitter's actual relative reading (mark minus
+        # reference modulo four), never the card's catalog nominal used by
+        # preview.  Joint moments are frozen so a reopened archive can audit
+        # the exact paired residual at any legal delay or gain.
+        observed = alignment.observed
+        fit = {'fixture': fixture, 'delay': observed, 'nominal': mount['nominal'],
+               'witness': alignment.as_json(), 'revision': profile['revision'],
+               'snapshot': freeze(measurements, joint=True)}
         self.database.fit(key, alignment.token, fit)
         self.database.put_fixture(fixture, mount['nominal'], False)
         return {'job': key, **{field: value for field, value in fit.items() if field != 'snapshot'}}

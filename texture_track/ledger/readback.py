@@ -50,11 +50,21 @@ def audit_book(post):
     if fit is None:
         return {'job': post['job'], 'fitted': False, 'status': 'awaiting_fit', 'bands': []}
     rows = inspect_joint(fit['snapshot'])
-    valid = all(band['consistent'] for row in rows for band in row['frequencies'])
+    frequencies = [band for row in rows for band in row['frequencies']]
+    valid = all(band['consistent'] for band in frequencies)
+    joint = all(band['evidence'] == 'joint' for band in frequencies)
+    marginal = all(band['evidence'] == 'marginal' for band in frequencies)
     mark = fit['witness']
     seen_shift = (mark['mark'] - mark['reference']) % 4
+    # New mountings record the witnessed alignment as the release delay and
+    # keep the card's nominal preview phase separately.  First-generation
+    # archives only stored the nominal as delay and a marginal snapshot.
+    actual_phase = fit.get('delay', seen_shift)
+    nominal_phase = fit.get('nominal', actual_phase)
     return {'job': post['job'], 'fitted': True, 'status': 'consistent' if valid else 'inconsistent',
-            'observed_phase': seen_shift, 'signed_phase': fit['delay'], 'bands': rows}
+            'evidence': 'joint' if joint else ('marginal' if marginal else 'mixed'),
+            'observed_phase': seen_shift, 'actual_phase': actual_phase,
+            'nominal_phase': nominal_phase, 'signed_phase': actual_phase, 'bands': rows}
 
 
 def compare_reports(left_job, right_job):
