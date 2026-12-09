@@ -1,0 +1,9 @@
+{"op":"measure","profile":"cylinder-9","readings":[["shoulder",4,[8,0,-8,0],[0,0,0,0]],["rim",3,[3,0,-3,0],[0,0,0,0]]]}
+{"op":"fixture","fixture":"mark-a","nominal":2}
+{"op":"order","job":"c9","profile":"cylinder-9","fixtures":["mark-a"],"checks":[{"check":"outboard","group":"shoulder","band":1,"limit":300},{"check":"rim-flat","group":"rim","band":2,"limit":100}]}
+{"op":"preview","job":"c9"}
+{"op":"fit","job":"c9","fixture":"mark-a","alignment":{"token":"sensor-note-39","reference":3,"mark":1}}
+{"op":"publish","job":"c9"}
+{"op":"audit","job":"c9","check":"outboard","delay":1,"gain":"1/3"}
+{"op":"receipt","job":"c9"}
+{"op":"history"}
